@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chatbot VetCare Pro - GBX Automações Inteligentes</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #10b981 0%, #059669 50%, #047857 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* GBX Watermark */
+        .gbx-watermark {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255,255,255,0.9);
+            padding: 10px 15px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+
+        .gbx-logo {
+            width: 35px;
+            height: 35px;
+            background: #1f2937;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .gbx-robot {
+            width: 20px;
+            height: 20px;
+            background: #d4af37;
+            border-radius: 3px;
+            position: relative;
+        }
+
+        .gbx-robot::before {
+            content: '';
+            position: absolute;
+            top: -4px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 6px;
+            height: 6px;
+            background: #d4af37;
+            border-radius: 50%;
+        }
+
+        .gbx-robot::after {
+            content: '••';
+            position: absolute;
+            top: 4px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #1f2937;
+            font-size: 8px;
+            line-height: 1;
+        }
+
+        .gbx-text {
+            font-size: 12px;
+            color: #1f2937;
+            font-weight: 600;
+        }
+
+        .gbx-subtext {
+            font-size: 10px;
+            color: #6b7280;
+            font-weight: 500;
+        }
+
+        .demo-container {
+            max-width: 1400px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 40px;
+            align-items: start;
+        }
+
+        .phone-mockup {
+            width: 400px;
+            height: 800px;
+            background: #1f2937;
+            border-radius: 40px;
+            padding: 8px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.4);
+            position: relative;
+            overflow: hidden;
+            animation: phoneFloat 6s ease-in-out infinite;
+        }
+
+        @keyframes phoneFloat {
+            0%, 100% { transform: translateY(0px) rotateY(0deg); }
+            25% { transform: translateY(-10px) rotateY(2deg); }
+            50% { transform: translateY(0px) rotateY(0deg); }
+            75% { transform: translateY(-5px) rotateY(-2deg); }
+        }
+
+        .phone-screen {
+            width: 100%;
+            height: 100%;
+            background: #ffffff;
+            border-radius: 35px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .whatsapp-header {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            padding: 20px 18px 18px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 3px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .vet-avatar {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(45deg, #ffffff, #f0fdf4);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            border: 3px solid rgba(255,255,255,0.3);
+            animation: avatarPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes avatarPulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,255,255,0.4); }
+            50% { transform: scale(1.05); box-shadow: 0 0 0 8px rgba(255,255,255,0.1); }
+        }
+
+        .clinic-info h3 {
+            font-size: 17px;
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+
+        .clinic-info p {
+            font-size: 12px;
+            opacity: 0.9;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .online-indicator {
+            width: 8px;
+            height: 8px;
+            background: #22c55e;
+            border-radius: 50%;
+            animation: blink 2s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.3; }
+        }
+
+        .chat-container {
+            height: calc(100% - 90px);
+            background: #f8fafc;
+            padding: 20px 15px;
+            overflow-y: auto;
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(16, 185, 129, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(5, 150, 105, 0.05) 0%, transparent 50%);
+            position: relative;
+        }
+
+        .message {
+            margin-bottom: 18px;
+            animation: messageSlideIn 0.8s ease;
+            position: relative;
+        }
+
+        @keyframes messageSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .bot-message {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .user-message {
+            display: flex;
+            justify-content: flex-end;
+            margin-left: 60px;
+        }
+
+        .message-content {
+            max-width: 85%;
+            padding: 14px 18px;
+            border-radius: 20px;
+            font-size: 14px;
+            line-height: 1.5;
+            word-wrap: break-word;
+            white-space: pre-line;
+            position: relative;
+        }
+
+        .bot-message .message-content {
+            background: linear-gradient(145deg, #ffffff, #f8fafc);
+            color: #1f2937;
+            border-bottom-left-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            border: 1px solid rgba(16, 185, 129, 0.1);
+        }
+
+        .user-message .message-content {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border-bottom-right-radius: 6px;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .bot-avatar {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(45deg, #10b981, #059669);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: white;
+            flex-shrink: 0;
+            box-shadow: 0 3px 10px rgba(16, 185, 129, 0.3);
+        }
+
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+            padding: 14px 18px;
+            background: linear-gradient(145deg, #ffffff, #f8fafc);
+            border-radius: 20px;
+            border-bottom-left-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            animation: typingAnimation 1.6s infinite ease-in-out;
+        }
+
+        .dot:nth-child(2) { animation-delay: 0.2s; }
+        .dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typingAnimation {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+            30% { transform: translateY(-12px); opacity: 1; }
+        }
+
+        .service-options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .service-button {
+            background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+            border: 2px solid rgba(16, 185, 129, 0.3);
+            padding: 12px 16px;
+            border-radius: 16px;
+            font-size: 13px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            color: #065f46;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .service-button:hover {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .appointment-card {
+            background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+            border-radius: 16px;
+            padding: 16px;
+            margin: 12px 0;
+            border: 2px solid #10b981;
+            box-shadow: 0 6px 15px rgba(16, 185, 129, 0.2);
+        }
+
+        .emergency-card {
+            background: linear-gradient(135deg, #fee2e2, #fecaca);
+            border: 2px solid #ef4444;
+            border-radius: 16px;
+            padding: 16px;
+            margin: 12px 0;
+            box-shadow: 0 6px 15px rgba(239, 68, 68, 0.2);
+        }
+
+        .price-tag {
+            background: linear-gradient(135deg, #059669, #047857);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 11px;
+            display: inline-block;
+            margin-top: 6px;
+            box-shadow: 0 2px 6px rgba(5, 150, 105, 0.3);
+        }
+
+        .info-panel {
+            background: linear-gradient(145deg, rgba(255,255,255,0.95), rgba(255,255,255,0.9));
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+            backdrop-filter: blur(15px);
+            animation: panelSlide 1.2s ease;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        @keyframes panelSlide {
+            from {
+                opacity: 0;
+                transform: translateX(60px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .vet-logo {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(45deg, #10b981, #059669);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: white;
+            margin-bottom: 20px;
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.3);
+        }
+
+        .info-section {
+            margin-bottom: 30px;
+        }
+
+        .info-section h2 {
+            color: #047857;
+            margin-bottom: 16px;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .feature-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .feature-list li {
+            background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+            padding: 16px;
+            margin: 12px 0;
+            border-radius: 14px;
+            border-left: 5px solid #10b981;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: transform 0.3s ease;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+        }
+
+        .feature-list li:hover {
+            transform: translateX(5px);
+        }
+
+        .feature-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            padding: 24px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .video-controls {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            display: flex;
+            gap: 15px;
+            z-index: 1000;
+        }
+
+        .control-btn {
+            background: linear-gradient(135deg, #10b981, #059669);
+            border: none;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+            cursor: pointer;
+            font-size: 20px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .control-btn:hover {
+            transform: translateY(-5px) scale(1.1);
+            box-shadow: 0 12px 35px rgba(16, 185, 129, 0.5);
+        }
+
+        .timestamp {
+            font-size: 10px;
+            color: rgba(255,255,255,0.8);
+            margin-top: 6px;
+            text-align: right;
+        }
+
+        .bot-message .timestamp {
+            color: #6b7280;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(16, 185, 129, 0.2);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 25px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #059669);
+            border-radius: 3px;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .video-timer {
+            position: absolute;
+            top: 25px;
+            right: 25px;
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-family: monospace;
+            font-weight: 600;
+            z-index: 100;
+        }
+
+        @media (max-width: 1200px) {
+            .demo-container {
+                grid-template-columns: 1fr;
+                gap: 30px;
+                max-width: 500px;
+            }
+            .phone-mockup {
+                width: 100%;
+                max-width: 400px;
+                margin: 0 auto;
+            }
+        }
+
+        .pet-card {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            border: 2px solid #f59e0b;
+            border-radius: 16px;
+            padding: 16px;
+            margin: 8px 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .specialization-badge {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            display: inline-block;
+            margin: 4px 4px 0 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- GBX Watermark -->
+    <div class="gbx-watermark">
+        <div class="gbx-logo">
+            <div class="gbx-robot"></div>
+        </div>
+        <div>
+            <div class="gbx-text">GBX Automações</div>
+            <div class="gbx-subtext">Inteligentes</div>
+        </div>
+    </div>
+
+    <div class="video-timer" id="videoTimer">00:00</div>
+    
+    <div class="demo-container">
+        <div class="phone-mockup">
+            <div class="phone-screen">
+                <div class="whatsapp-header">
+                    <div class="vet-avatar">🐾</div>
+                    <div class="clinic-info">
+                        <h3>VetCare Pro</h3>
+                        <p><span class="online-indicator"></span>Online • Assistente 24h</p>
+                    </div>
+                </div>
+
+                <div class="chat-container" id="chatContainer">
+                    <!-- Messages will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <div class="info-panel">
+            <div class="vet-logo">🐾</div>
+            
+            <div class="info-section">
+                <h2>🚀 Chatbot VetCare Pro</h2>
+                <p style="font-size: 1.1rem; color: #6b7280; margin-bottom: 20px;">
+                    Assistente veterinário inteligente 24/7 para clínicas modernas e pets felizes.
+                </p>
+            </div>
+
+            <div class="info-section">
+                <h2>🐕 Especialidades Veterinárias</h2>
+                <ul class="feature-list">
+                    <li>
+                        <div class="feature-icon">🩺</div>
+                        <div>
+                            <strong>Consultas Gerais</strong><br>
+                            <small>Check-ups, vacinas e medicina preventiva</small>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="feature-icon">🔬</div>
+                        <div>
+                            <strong>Exames Laboratoriais</strong><br>
+                            <small>Hemograma, bioquímico e análises completas</small>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="feature-icon">⚕️</div>
+                        <div>
+                            <strong>Cirurgias</strong><br>
+                            <small>Castrações, ortopedia e procedimentos</small>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="feature-icon">🏥</div>
+                        <div>
+                            <strong>Internação</strong><br>
+                            <small>UTI veterinária e cuidados intensivos</small>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="feature-icon">🚨</div>
+                        <div>
+                            <strong>Emergências</strong><br>
+                            <small>Pronto atendimento 24 horas</small>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="info-section">
+                <h2>📈 Resultados Comprovados</h2>
+                <div class="stats-grid">
+                    <div class="stat-card" style="background: linear-gradient(135deg, #ecfdf5, #d1fae5); border: 2px solid #10b981;">
+                        <div class="stat-number" style="color: #047857;">+89%</div>
+                        <div>Agendamentos</div>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #fef3c7, #fde68a); border: 2px solid #f59e0b;">
+                        <div class="stat-number" style="color: #d97706;">-65%</div>
+                        <div>Tempo Resposta</div>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #dbeafe, #bfdbfe); border: 2px solid #3b82f6;">
+                        <div class="stat-number" style="color: #1d4ed8;">24/7</div>
+                        <div>Disponível</div>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #fce7f3, #fbcfe8); border: 2px solid #ec4899;">
+                        <div class="stat-number" style="color: #be185d;">97%</div>
+                        <div>Satisfação</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-section">
+                <h2>🎯 Tecnologia Avançada</h2>
+                <div style="background: linear-gradient(135deg, #10b981, #059669); color: white; padding: 25px; border-radius: 18px;">
+                    <p style="margin-bottom: 12px;"><strong>🤖 IA Especializada:</strong> Treinada especificamente para veterinária</p>
+                    <p style="margin-bottom: 12px;"><strong>📱 Multi-plataforma:</strong> WhatsApp, Instagram e Website</p>
+                    <p><strong>🔒 Segurança Total:</strong> Dados protegidos conforme LGPD</p>
+                </div>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="video-controls">
+        <button class="control-btn" onclick="resetDemo()" title="Reiniciar Demo">
+            🔄
+        </button>
+        <button class="control-btn" onclick="pauseDemo()" title="Pausar/Reproduzir">
+            ⏸️
+        </button>
+    </div>
+
+    <script>
+        const messages = [
+            {
+                type: 'bot',
+                content: 'Olá! 🐾 Bem-vindo à VetCare Pro!\n\nSou seu assistente veterinário virtual e estou aqui 24 horas para cuidar do seu melhor amigo!\n\n🏥 Nossa clínica possui especialistas em todas as áreas veterinárias e equipamentos de última geração.\n\nComo posso ajudar você e seu pet hoje?',
+                options: ['🩺 Consulta geral', '💉 Vacinas', '🔬 Exames', '⚕️ Cirurgia', '🚨 Emergência']
+            },
+            {
+                type: 'user',
+                content: 'Meu gato está com problema'
+            },
+            {
+                type: 'bot',
+                content: 'Oh não! 😿 Vamos cuidar do seu gatinho!\n\nPara te ajudar melhor, preciso de algumas informações:\n\n🐱 **Informações básicas:**\n• Nome e idade do gato\n• Quais sintomas você notou?\n• Há quanto tempo isso começou?\n• Ele está comendo e bebendo água?\n• Comportamento mudou?\n\n⚡ **IMPORTANTE:** Se for emergência (dificuldade respiratória, vômitos constantes, não consegue urinar), traga IMEDIATAMENTE!'
+            },
+            {
+                type: 'user',
+                content: 'É o Mimi, 3 anos\nEle está vomitando desde ontem\nParou de comer hoje\nEst ápático'
+            },
+            {
+                type: 'bot',
+                content: '🚨 **SITUAÇÃO PREOCUPANTE - MIMI**\n\n😰 Vômitos + perda de apetite + apatia podem indicar:\n• Intoxicação alimentar\n• Obstrução intestinal\n• Problemas renais\n• Gastrite aguda\n\n⏰ **URGÊNCIA:** Precisa de avaliação hoje!\n\n👩‍⚕️ **Veterinária disponível:**\nDra. Ana Silva - Especialista em Felinos\n🏆 12 anos de experiência\n\n**HORÁRIOS DE EMERGÊNCIA HOJE:**',
+                isUrgent: true,
+                slots: [
+                    { time: '14:30', available: true },
+                    { time: '16:00', available: true },
+                    { time: '18:30', available: true },
+                    { time: '20:00', available: true }
+                ]
+            },
+            {
+                type: 'user',
+                content: '16:00 por favor'
+            },
+            {
+                type: 'bot',
+                content: '✅ **EMERGÊNCIA AGENDADA - MIMI**\n\n📋 **Detalhes do atendimento:**\n🗓️ Hoje - 16:00h\n👩‍⚕️ Dra. Ana Silva\n🐱 Consulta emergencial felina\n⏱️ Duração: até 1 hora\n🏥 Sala de emergência 2\n\n💰 **Valores estimados:**\n• Consulta emergencial: R$ 180\n• Exames (se necessário): R$ 120-300\n• Medicação: R$ 50-150\n\n**Para agilizar, traga:**\n📄 Carteira de vacinação\n💊 Remédios que ele toma\n🥫 Amostra do vômito (se possível)'
+            },
+            {
+                type: 'bot',
+                content: 'Para finalizar o agendamento, preciso de:\n\n📝 **Dados do tutor:**\n• Nome completo\n• CPF\n• Telefone\n• Endereço (para emergências)\n\n🐱 **Dados do Mimi:**\n• Raça\n• Peso aproximado\n• Castrado?\n• Última vacinação'
+            },
+            {
+                type: 'user',
+                content: 'Maria Santos\n111.222.333-44\n(47) 98765-4321\nRua das Flores, 456\n\nSRD, 4kg, castrado\nVacina em julho'
+            },
+            {
+                type: 'bot',
+                content: '✅ **AGENDAMENTO CONFIRMADO!**\n\n📋 **Resumo completo:**\n👤 Maria Santos\n🐱 Mimi (SRD, 3 anos, 4kg)\n📅 HOJE - 16:00h\n👩‍⚕️ Dra. Ana Silva\n🏥 VetCare Pro - Sala Emergência 2\n\n🔔 **Confirmações enviadas:**\n✅ SMS com localização\n✅ WhatsApp com orientações\n✅ Lembrete 1h antes\n\n🚗 **Localização:**\nAv. Central, 789 - Centro\n🅿️ Estacionamento gratuito'
+            },
+            {
+                type: 'bot',
+                content: '🩺 **ORIENTAÇÕES PRÉ-CONSULTA:**\n\n⚠️ **IMPORTANTE para hoje:**\n• NÃO dê comida até a consulta\n• Água pode oferecer pequenos goles\n• Mantenha o Mimi em local calmo\n• Observe se vomita mais\n• Anote horário dos vômitos\n\n📱 **Em caso de piora:**\nLigue IMEDIATO: (47) 3333-VETS\nWhatsApp 24h: (47) 99999-VETS\n\n🚨 **Sinais de alerta máximo:**\n• Dificuldade para respirar\n• Gengivas muito pálidas\n• Não consegue se levantar'
+            },
+            {
+                type: 'bot',
+                content: '💡 **ENQUANTO AGUARDA A CONSULTA:**\n\nConheça nossos outros serviços:\n\n🏥 **Especialidades disponíveis:**',
+                isServices: true,
+                services: [
+                    {
+                        name: '🩺 Clínica Geral',
+                        description: 'Consultas de rotina, check-ups e medicina preventiva',
+                        price: 'R$ 120',
+                        duration: 'Consultas 30-45min'
+                    },
+                    {
+                        name: '💉 Vacinação Completa',
+                        description: 'Protocolo completo para cães e gatos, carteirinha digital',
+                        price: 'A partir de R$ 80',
+                        duration: 'Aplicação + observação'
+                    },
+                    {
+                        name: '⚕️ Cirurgias',
+                        description: 'Castrações, ortopedia, tumores - Centro cirúrgico moderno',
+                        price: 'A partir de R$ 350',
+                        duration: 'Varia por procedimento'
+                    },
+                    {
+                        name: '🔬 Laboratório',
+                        description: 'Hemograma, bioquímico, exames de urina - Resultados rápidos',
+                        price: 'R$ 180-350',
+                        duration: 'Resultados em 4-6h'
+                    }
+                ]
+            },
+            {
+                type: 'user',
+                content: 'Vocês fazem cirurgia de castração?'
+            },
+            {
+                type: 'bot',
+                content: '⚕️ **CASTRAÇÃO - VETCARE PRO**\n\n✨ **CENTRO CIRÚRGICO COMPLETO:**\n🏥 Sala equipada com monitoramento\n😴 Anestesia inalatória segura\n🩺 Médicos especializados\n🔬 Exames pré-operatórios inclusos\n\n🐱 **CASTRAÇÃO DE GATOS:**\n♀️ **Fêmeas:** R$ 380 (completa)\n♂️ **Machos:** R$ 280 (completa)\n\n🐕 **CASTRAÇÃO DE CÃES:**\n♀️ **Fêmeas:** R$ 450-650 (por peso)\n♂️ **Machos:** R$ 350-480 (por peso)\n\n**✅ INCLUSO NO PACOTE:**\n• Consulta pré-operatória\n• Exames de sangue\n• Anestesia + monitoramento\n• Cirurgia completa\n• Medicações pós-cirúrgica\n• Retorno em 7 dias (grátis)'
+            },
+            {
+                type: 'bot',
+                content: '🎉 **PROMOÇÃO ESPECIAL - CASTRAÇÃO:**\n\n💰 **PACOTE CASAL:**\nCastrando 2 pets juntos = 15% desconto\n\n🗓️ **AGENDAMENTO PROGRAMADO:**\nMarcando para próximas 2 semanas = 10% desconto\n\n⭐ **COMBO COMPLETO:**\nCastração + Microchip + Vacinas = 20% desconto\n\n📅 **Próximas datas disponíveis:**\nSegunda: 9h, 14h, 16h\nTerça: 8h, 10h, 15h\nQuarta: 9h, 13h, 17h\n\nGostaria de agendar a castração do Mimi após ele se recuperar? 😊',
+                options: ['Agendar castração', 'Ver outros serviços', 'Informações sobre vacinas', 'Finalizar']
+            },
+            {
+                type: 'user',
+                content: 'Ver outros serviços'
+            },
+            {
+                type: 'bot',
+                content: '🐾 **TODOS OS SERVIÇOS - VETCARE PRO**\n\nSua clínica veterinária completa! Conheça tudo que oferecemos:\n\n🏥 **ESPECIALIDADES MÉDICAS:**\n🩺 Cardiologia veterinária\n🦴 Ortopedia e traumatologia\n👁️ Oftalmologia\n🧠 Neurologia\n🦷 Odontologia veterinária\n🏥 Oncologia\n\n📋 **EXAMES ESPECIALIZADOS:**\n📡 Ultrassom abdominal/cardíaco\n📷 Raio-X digital\n🔬 Laboratório completo\n🩸 Testes rápidos\n🧬 Histopatológico\n\n💅 **ESTÉTICA E BEM-ESTAR:**\n✂️ Banho e tosa profissional\n💅 Corte de unhas\n🦷 Limpeza dentária\n🛁 Hidratação de pelos',
+                isPetServices: true
+            },
+            {
+                type: 'bot',
+                content: '🏠 **SERVIÇOS DOMICILIARES:**\n\n🚗 **ATENDIMENTO EM CASA:**\n• Consultas domiciliares\n• Aplicação de vacinas\n• Coleta de exames\n• Eutanásia humanitária\n• Pós-operatório\n\n💰 **Taxa de deslocamento:**\nAté 5km: R$ 50\nDe 5-10km: R$ 80\nAcima 10km: R$ 120\n\n⏰ **Horários disponíveis:**\nSegunda a Sexta: 8h às 18h\nSábados: 8h às 14h\nEmergências: 24h (taxa adicional)\n\n📱 **Agendamento fácil:**\nWhatsApp, telefone ou presencial'
+            },
+            {
+                type: 'bot',
+                content: '🎯 **PLANOS DE SAÚDE PET:**\n\n🌟 **PLANO BÁSICO - R$ 89/mês:**\n• 2 consultas/ano\n• 20% desconto em exames\n• Vacinas com desconto\n• Emergência 24h\n\n⭐ **PLANO COMPLETO - R$ 149/mês:**\n• 4 consultas/ano\n• 1 check-up completo\n• 30% desconto em cirurgias\n• Castração gratuita\n• Banho e tosa mensais\n\n💎 **PLANO PREMIUM - R$ 249/mês:**\n• Consultas ilimitadas\n• Todos os exames básicos\n• Emergência sem taxa\n• Atendimento domiciliar\n• Seguro por acidente\n\n**Mais de 5.000 famílias confiam em nós! 🐾**'
+            }
+        ];
+
+        let currentMessageIndex = 0;
+        let isTyping = false;
+        let isPaused = false;
+        let startTime = Date.now();
+        let messageIntervals = [];
+        const chatContainer = document.getElementById('chatContainer');
+
+        function updateTimer() {
+            if (!isPaused) {
+                const elapsed = Math.floor((Date.now() - startTime) / 1000);
+                const minutes = Math.floor(elapsed / 60);
+                const seconds = elapsed % 60;
+                document.getElementById('videoTimer').textContent = 
+                    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+        }
+
+        function updateProgress() {
+            const progress = (currentMessageIndex / messages.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function addMessage(message, callback) {
+            if (isPaused) {
+                setTimeout(() => addMessage(message, callback), 500);
+                return;
+            }
+
+            if (message.type === 'bot') {
+                showTypingIndicator();
+                setTimeout(() => {
+                    hideTypingIndicator();
+                    addBotMessage(message);
+                    updateProgress();
+                    if (callback) callback();
+                }, 2500 + Math.random() * 1500);
+            } else {
+                setTimeout(() => {
+                    addUserMessage(message);
+                    updateProgress();
+                    if (callback) callback();
+                }, 1000 + Math.random() * 1000);
+            }
+        }
+
+        function showTypingIndicator() {
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message bot-message typing-indicator';
+            typingDiv.id = 'typing';
+            typingDiv.innerHTML = `
+                <div class="bot-avatar">🐾</div>
+                <div class="typing-dots">
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                </div>
+            `;
+            chatContainer.appendChild(typingDiv);
+            setTimeout(() => {
+                typingDiv.style.opacity = '1';
+            }, 100);
+            scrollToBottom();
+        }
+
+        function hideTypingIndicator() {
+            const typing = document.getElementById('typing');
+            if (typing) {
+                typing.remove();
+            }
+        }
+
+        function addBotMessage(message) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message bot-message';
+            
+            let content = `
+                <div class="bot-avatar">🐾</div>
+                <div>
+                    <div class="message-content">${message.content}</div>
+            `;
+
+            if (message.isUrgent && message.slots) {
+                content += '<div class="emergency-card">';
+                content += '<div style="font-weight: bold; margin-bottom: 10px; color: #dc2626;">⚡ HORÁRIOS DE EMERGÊNCIA HOJE</div>';
+                message.slots.forEach(slot => {
+                    content += `<div class="service-button" style="margin: 5px 0; background: linear-gradient(135deg, #fee2e2, #fecaca); border-color: #ef4444;">${slot.time} - Disponível ✅</div>`;
+                });
+                content += '</div>';
+            }
+
+            if (message.isServices && message.services) {
+                content += '<div style="margin-top: 12px;">';
+                message.services.forEach((service, index) => {
+                    const colors = [
+                        'background: linear-gradient(135deg, #ecfdf5, #d1fae5); border-color: #10b981;',
+                        'background: linear-gradient(135deg, #dbeafe, #bfdbfe); border-color: #3b82f6;',
+                        'background: linear-gradient(135deg, #fef3c7, #fde68a); border-color: #f59e0b;',
+                        'background: linear-gradient(135deg, #fce7f3, #fbcfe8); border-color: #ec4899;'
+                    ];
+                    content += `
+                        <div class="appointment-card" style="${colors[index % colors.length]}">
+                            <strong>${service.name}</strong><br>
+                            <small>${service.description}</small><br>
+                            ⏱️ ${service.duration} | <span class="price-tag">${service.price}</span>
+                        </div>
+                    `;
+                });
+                content += '</div>';
+            }
+
+            if (message.isPetServices) {
+                content += '<div class="pet-card">';
+                content += '<div>🎉 <strong>Pet Shop integrado</strong><br>';
+                content += '<small>Produtos, rações premium e acessórios</small></div>';
+                content += '</div>';
+            }
+
+            if (message.options) {
+                content += '<div class="service-options">';
+                message.options.forEach((option, index) => {
+                    const icons = ['🩺', '💉', '🔬', '⚕️', '🚨'];
+                    content += `<div class="service-button">${icons[index] || '🐾'} ${option}</div>`;
+                });
+                content += '</div>';
+            }
+
+            content += `
+                    <div class="timestamp">${new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'})}</div>
+                </div>
+            `;
+
+            messageDiv.innerHTML = content;
+            chatContainer.appendChild(messageDiv);
+            scrollToBottom();
+
+            // Add click animations
+            const buttons = messageDiv.querySelectorAll('.service-button');
+            buttons.forEach(button => {
+                button.addEventListener('click', function() {
+                    this.style.transform = 'scale(0.95)';
+                    this.style.background = 'linear-gradient(135deg, #10b981, #059669)';
+                    this.style.color = 'white';
+                    setTimeout(() => {
+                        this.style.transform = 'scale(1)';
+                    }, 200);
+                });
+            });
+        }
+
+        function addUserMessage(message) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message user-message';
+            messageDiv.innerHTML = `
+                <div class="message-content">
+                    ${message.content}
+                    <div class="timestamp">${new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'})}</div>
+                </div>
+            `;
+            chatContainer.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+        function scrollToBottom() {
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function nextMessage() {
+            if (currentMessageIndex < messages.length && !isTyping && !isPaused) {
+                isTyping = true;
+                addMessage(messages[currentMessageIndex], () => {
+                    isTyping = false;
+                    currentMessageIndex++;
+                    if (currentMessageIndex < messages.length) {
+                        const delay = messages[currentMessageIndex-1].type === 'bot' ? 3000 : 2000;
+                        setTimeout(nextMessage, delay + Math.random() * 1500);
+                    }
+                });
+            }
+        }
+
+        function resetDemo() {
+            currentMessageIndex = 0;
+            isTyping = false;
+            isPaused = false;
+            startTime = Date.now();
+            chatContainer.innerHTML = '';
+            document.getElementById('progressBar').style.width = '0%';
+            setTimeout(nextMessage, 1500);
+        }
+
+        function pauseDemo() {
+            isPaused = !isPaused;
+            const pauseBtn = document.querySelector('.control-btn[onclick="pauseDemo()"]');
+            pauseBtn.textContent = isPaused ? '▶️' : '⏸️';
+            
+            if (!isPaused) {
+                if (currentMessageIndex < messages.length && !isTyping) {
+                    nextMessage();
+                }
+            }
+        }
+
+        // Timer update interval
+        setInterval(updateTimer, 1000);
+
+        // Start the demo
+        setTimeout(nextMessage, 2000);
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'r' || e.key === 'R') {
+                resetDemo();
+            }
+            if (e.key === ' ') {
+                e.preventDefault();
+                pauseDemo();
+            }
+        });
+
+        // Add floating animations to elements
+        function addFloatingAnimations() {
+            const floatElements = document.querySelectorAll('.feature-icon, .bot-avatar, .vet-logo, .gbx-robot');
+            floatElements.forEach((element, index) => {
+                element.style.animation = `float 4s ease-in-out ${index * 0.3}s infinite`;
+            });
+        }
+
+        // Add CSS for floating animation
+        const floatStyle = document.createElement('style');
+        floatStyle.textContent = `
+            @keyframes float {
+                0%, 100% { transform: translateY(0px); }
+                50% { transform: translateY(-8px); }
+            }
+        `;
+        document.head.appendChild(floatStyle);
+
+        // Start floating animations
+        setTimeout(addFloatingAnimations, 1000);
+
+        // Add interactive hover effects
+        document.addEventListener('mouseover', function(e) {
+            if (e.target.classList.contains('stat-card')) {
+                e.target.style.transform = 'translateY(-8px) scale(1.02)';
+            }
+        });
+
+        document.addEventListener('mouseout', function(e) {
+            if (e.target.classList.contains('stat-card')) {
+                e.target.style.transform = 'translateY(0) scale(1)';
+            }
+        });
+
+    </script>
+</body>
+</html>
